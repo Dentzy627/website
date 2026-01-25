@@ -1,1 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Surah Al-Baqarah</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background-image:url("https://files.catbox.moe/6zj0hm.jpg");
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* BOX */
+.box{
+  background:rgba(255,255,255,0.93);
+  width:90%;
+  max-width:520px;
+  padding:20px;
+  border-radius:15px;
+  text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,.25)
+}
+.hidden{display:none}
+
+.option{
+  background:#0288d1;
+  color:white;
+  padding:10px;
+  margin:8px 0;
+  border-radius:10px;
+  cursor:pointer
+}
+.option:hover{background:#01579b}
+
+input{
+  padding:10px;
+  width:80%;
+  border-radius:8px;
+  border:1px solid #ccc
+}
+
+button{
+  padding:10px 20px;
+  border:none;
+  border-radius:10px;
+  background:#0288d1;
+  color:white;
+  cursor:pointer
+}
+
+.feedback{font-weight:bold;margin:10px 0}
+.score-big{font-size:40px;color:#0288d1}
+</style>
+</head>
+
+<body>
+
+<div class="box" id="start">
+  <h2>🌴 Quiz Surah Al-Baqarah</h2>
+  <p>Masukkan nama kamu</p>
+  <input id="playerName" placeholder="Nama pemain">
+  <br><br>
+  <button onclick="startQuiz()">Mulai</button>
+</div>
+
+<div class="box hidden" id="quiz">
+  <h3 id="question"></h3>
+  <div id="options"></div>
+  <div class="feedback" id="feedback"></div>
+  <p>Skor: <b><span id="score">0</span></b></p>
+</div>
+
+<div class="box hidden" id="result">
+  <h2>🎉 Hasil Akhir</h2>
+  <p id="playerResult"></p>
+  <div class="score-big" id="finalScore"></div>
+  <p id="message"></p>
+  <button onclick="location.reload()">Main Lagi</button>
+</div>
+
+<script>
+const quizData=[
+{q:"Surah Al-Baqarah termasuk golongan?",o:["Makkiyah","Madaniyah","Pendek","Panjang"],a:1},
+{q:"Surah Al-Baqarah diturunkan di?",o:["Makkah","Madinah","Thaif","Yaman"],a:1},
+{q:"Jumlah ayat Surah Al-Baqarah?",o:["200","286 ayat","114","300"],a:1},
+{q:"Al-Baqarah berarti?",o:["Sapi betina","Unta","Kambing","Kuda"],a:0},
+{q:"Kaum dalam kisah sapi?",o:["Quraisy","Bani Israil","Aad","Tsamud"],a:1},
+{q:"Kisah sapi pada ayat?",o:["1–5","67–71","183","255"],a:1},
+{q:"Sikap Bani Israil?",o:["Taat","Sabar","Membantah","Dermawan"],a:2},
+{q:"Ayat Kursi?",o:["183","255","286","67"],a:1},
+{q:"Isi Ayat Kursi?",o:["Puasa","Riba","Kebesaran Allah","Zakat"],a:2},
+{q:"Perintah puasa?",o:["Puasa Ramadan","Puasa sunnah","Puasa Daud","Puasa Arafah"],a:0},
+{q:"Ayat puasa Ramadan?",o:["67","183","255","286"],a:1},
+{q:"Larangan dalam Al-Baqarah?",o:["Riba","Shalat","Puasa","Zakat"],a:0},
+{q:"Sikap orang beriman?",o:["Taat","Malas","Ragu","Sombong"],a:0},
+{q:"Balasan orang beriman?",o:["Harta","Pahala & surga","Jabatan","Popularitas"],a:1},
+{q:"Pelajaran Al-Baqarah?",o:["Ketaatan & iman","Kekayaan","Keberanian","Ketenaran"],a:0}
+];
+
+let idx=0, score=0, player="";
+
+function startQuiz(){
+  player=document.getElementById("playerName").value.trim();
+  if(!player) return alert("Nama harus diisi!");
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  loadQ();
+}
+
+function loadQ(){
+  document.getElementById("question").innerText=quizData[idx].q;
+  const opt=document.getElementById("options");
+  opt.innerHTML="";
+  quizData[idx].o.forEach((x,i)=>{
+    const d=document.createElement("div");
+    d.className="option";
+    d.innerText=x;
+    d.onclick=()=>answer(i);
+    opt.appendChild(d);
+  });
+}
+
+function answer(i){
+  const fb=document.getElementById("feedback");
+  if(i===quizData[idx].a){
+    score+=10;
+    fb.innerText="✅ Selamat, jawaban kamu benar!";
+  }else{
+    fb.innerText="❌ Jawaban kamu salah!";
+  }
+  document.getElementById("score").innerText=score;
+  idx++;
+  setTimeout(()=>{
+    fb.innerText="";
+    if(idx<quizData.length) loadQ();
+    else finish();
+  },1200);
+}
+
+function finish(){
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("playerResult").innerText="Nama: "+player;
+  document.getElementById("finalScore").innerText=score+" POIN";
+  document.getElementById("message").innerText =
+    score>=130 ? "🌟 Luar biasa! Pemahaman kamu sangat baik."
+    : score>=90 ? "👍 Bagus! Terus tingkatkan belajar."
+    : "💪 Tetap semangat belajar!";
+}
+</script>
+
+</body>
+</html>
